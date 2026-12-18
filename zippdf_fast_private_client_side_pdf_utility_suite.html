@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZippDF — Fast, Free &amp; Private PDF Tools</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              500: '#f43f5e',
+              600: '#e11d48',
+              700: '#be123c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Client-side PDF & Document Libraries -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; }
+    .tool-card {
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .tool-card:hover {
+      transform: translateY(-4px);
+    }
+    .drop-active {
+      border-color: #e11d48 !important;
+      background-color: rgba(225, 29, 72, 0.07) !important;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Header / Navbar -->
+  <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- ZippDF Logo -->
+      <button onclick="closeWorkspace()" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 via-rose-600 to-orange-500 flex items-center justify-center shadow-md shadow-rose-500/25 group-hover:scale-105 transition-transform">
+          <i data-lucide="zap" class="w-5 h-5 text-white fill-white/90"></i>
+        </div>
+        <span class="text-xl font-black tracking-tight text-slate-900 dark:text-white">
+          Zip<span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-600 to-orange-500">pDF</span>
+        </span>
+      </button>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-1">
+        <button onclick="navFilter('all')" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">All Tools</button>
+        <button onclick="openTool('merge')" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Merge</button>
+        <button onclick="openTool('split')" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Split</button>
+        <button onclick="openTool('compress')" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Compress</button>
+        <button onclick="navFilter('convert')" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Convert</button>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          100% Browser-Side
+        </span>
+        <button id="themeToggle" aria-label="Toggle dark mode" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+
+    <!-- Landing / Tool Directory View -->
+    <div id="homeView">
+      <!-- Hero Section -->
+      <section class="relative overflow-hidden bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(244,63,94,0.09),transparent_45%),radial-gradient(circle_at_bottom_left,rgba(249,115,22,0.07),transparent_45%)] pointer-events-none"></div>
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 text-center relative">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-semibold mb-6">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            Lightning-fast &amp; 100% Private — zero server uploads
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight mb-5">
+            Zip through every <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-600 to-orange-500">PDF</span> task in seconds
+          </h1>
+          <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto mb-9">
+            Merge, split, compress, convert, rotate, watermark, and organize PDFs right inside your browser. No file size queues, no watermarks, no sign-ups.
+          </p>
+
+          <!-- Search Bar -->
+          <div class="max-w-xl mx-auto relative mb-8">
+            <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="toolSearch"
+              type="text"
+              placeholder="Search tools (e.g., merge, compress, word, rotate)..."
+              class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/40 focus:border-rose-500 shadow-sm transition-all"
+            />
+          </div>
+
+          <!-- Category Filter Tabs -->
+          <div id="categoryTabs" class="flex flex-wrap items-center justify-center gap-2"></div>
+        </div>
+      </section>
+
+      <!-- Tool Grid Section -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div id="toolGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        <div id="emptySearch" class="hidden text-center py-16">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
+            <i data-lucide="search-x" class="w-7 h-7 text-slate-400"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-slate-900 dark:text-white">No matching tools found</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Try searching with a different keyword or select "All".</p>
+        </div>
+      </section>
+
+      <!-- Trust / Features Strip -->
+      <section class="bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-slate-800 py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="flex gap-4">
+            <div class="w-11 h-11 shrink-0 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 dark:text-white mb-1">Instant Speed</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400">Zero upload or download waiting times. Everything processes directly using your device's CPU and memory.</p>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <div class="w-11 h-11 shrink-0 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 dark:text-white mb-1">100% Private</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400">Your sensitive PDFs never leave your computer or phone. Works completely offline after loading.</p>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <div class="w-11 h-11 shrink-0 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 dark:text-white mb-1">Free Forever</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400">No hidden paywalls, no daily limits, and no added watermarks on your exported documents.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Active Tool Workspace View -->
+    <div id="workspaceView" class="hidden max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <!-- Back Button -->
+      <button onclick="closeWorkspace()" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 mb-6 transition-colors">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        Back to all tools
+      </button>
+
+      <!-- Workspace Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <!-- Tool Header -->
+        <div class="px-6 sm:px-8 py-6 border-b border-slate-100 dark:border-slate-800 flex items-center gap-4">
+          <div id="wsIconWrap" class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"></div>
+          <div>
+            <h2 id="wsTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Tool Name</h2>
+            <p id="wsDesc" class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Tool description</p>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- Drag & Drop Zone -->
+          <div id="dropZone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 sm:p-12 text-center cursor-pointer hover:border-rose-400 dark:hover:border-rose-500 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-all">
+            <input id="fileInput" type="file" class="hidden" />
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-4">
+              <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+            </div>
+            <p class="text-base font-semibold text-slate-900 dark:text-white mb-1">
+              Click to select files or drag &amp; drop here
+            </p>
+            <p id="wsAcceptHint" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Supports PDF files</p>
+          </div>
+
+          <!-- Selected Files List -->
+          <div id="fileListWrap" class="hidden space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-300">Selected Files (<span id="fileCount">0</span>)</h3>
+              <button onclick="clearFiles()" class="text-xs font-medium text-rose-600 hover:text-rose-700 dark:text-rose-400">Clear all</button>
+            </div>
+            <ul id="fileList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></ul>
+          </div>
+
+          <!-- Dynamic Tool Options -->
+          <div id="toolOptions" class="hidden p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-4"></div>
+
+          <!-- Progress / Status Bar -->
+          <div id="progressWrap" class="hidden space-y-2">
+            <div class="flex items-center justify-between text-xs font-medium">
+              <span id="progressLabel" class="text-slate-600 dark:text-slate-300">Processing...</span>
+              <span id="progressPct" class="text-rose-600 dark:text-rose-400">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div id="progressBar" class="h-full bg-gradient-to-r from-rose-500 to-orange-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <div class="flex flex-col sm:flex-row items-center gap-3 pt-2">
+            <button id="processBtn" disabled onclick="runActiveTool()" class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-white bg-gradient-to-r from-rose-600 to-orange-500 hover:from-rose-700 hover:to-orange-600 disabled:opacity-45 disabled:cursor-not-allowed shadow-lg shadow-rose-500/20 transition-all">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+              <span id="processBtnText">Process PDF</span>
+            </button>
+          </div>
+
+          <!-- Result / Download Box -->
+          <div id="resultBox" class="hidden p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="font-bold text-emerald-900 dark:text-emerald-100 text-sm sm:text-base">Done! Your file is ready.</p>
+                <p id="resultMeta" class="text-xs text-emerald-700 dark:text-emerald-300 mt-0.5"></p>
+              </div>
+            </div>
+            <button id="downloadBtn" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors shrink-0">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Download
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 py-8 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-200">
+        <i data-lucide="zap" class="w-4 h-4 text-rose-600 fill-rose-600"></i>
+        ZippDF
+      </div>
+      <p>100% Client-Side PDF Utility Suite. Zero files ever leave your device.</p>
+    </div>
+  </footer>
+
+  <!-- Main Application Script -->
+  <script>
+    // Configure pdf.js worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // Tool definitions (10 complete working tools)
+    const TOOLS = [
+      {
+        id: 'merge',
+        name: 'Merge PDF',
+        category: 'organize',
+        desc: 'Combine multiple PDF files into one unified document in your preferred order.',
+        icon: 'layers',
+        color: 'rose',
+        accept: '.pdf,application/pdf',
+        multiple: true,
+        acceptHint: 'Select 2 or more PDF files to merge',
+        btnText: 'Merge PDFs'
+      },
+      {
+        id: 'split',
+        name: 'Split PDF',
+        category: 'organize',
+        desc: 'Extract specific page ranges or split every page into separate PDFs in a ZIP.',
+        icon: 'scissors',
+        color: 'orange',
+        accept: '.pdf,application/pdf',
+        multiple: false,
+        acceptHint: 'Select a single PDF file to split',
+        btnText: 'Split PDF'
+      },
+      {
+        id: 'compress',
+        name: 'Compress PDF',
+        category: 'optimize',
+        desc: 'Reduce PDF file size dramatically by re-encoding pages at optimal quality.',
+        icon: 'minimize-2',
+        color: 'emerald',
+        accept: '.pdf,application/pdf',
+        multiple: false,
+        acceptHint: 'Select a PDF file to compress',
+        btnText: 'Compress PDF'
+      },
+      {
+        id: 'pdf-to-jpg',
+        name: 'PDF to JPG',
+        category: 'convert',
+        desc: 'Convert every page of your PDF into high-resolution JPG images inside a ZIP.',
+        icon: 'image',
+        color: 'amber',
+        accept: '.pdf,application/pdf',
+        multiple: false,
+        acceptHint: 'Select a PDF file to convert to JPG',
+        btnText: 'Convert to JPG'
+      },
+      {
+        id: 'jpg-to-pdf',
+        name: 'JPG to PDF',
+        category: 'convert',
+        desc: 'Turn JPG, PNG, or WebP images into a clean, print-ready PDF document.',
+        icon: 'file-image',
+        color: 'sky',
+        accept: 'image/jpeg,image/png,image/webp',
+        multiple: true,
+        acceptHint: 'Select one or more JPG, PNG, or WebP images',
+        btnText: 'Create PDF'
+      },
+      {
+        id: 'word-to-pdf',
+        name: 'Word to PDF',
+        category: 'convert',
+        desc: 'Convert .docx Word documents directly into downloadable PDF files.',
+        icon: 'file-text',
+        color: 'blue',
+        accept: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        multiple: false,
+        acceptHint: 'Select a .docx Word document',
+        btnText: 'Convert to PDF'
+      },
+      {
+        id: 'rotate',
+        name: 'Rotate PDF',
+        category: 'organize',
+        desc: 'Rotate all pages or specific angles (90°, 180°, 270°) permanently.',
+        icon: 'rotate-cw',
+        color: 'violet',
+        accept: '.pdf,application/pdf',
+        multiple: false,
+        acceptHint: 'Select a PDF file to rotate',
+        btnText: 'Rotate PDF'
+      },
+      {
+        id: 'page-numbers',
+        name: 'Add Page Numbers',
+        category: 'edit',
+        desc: 'Stamp clean page numbers onto every page with custom position and format.',
+        icon: 'hash',
+        color: 'indigo',
+        accept: '.pdf,application/pdf',
+        multiple: false,
+        acceptHint: 'Select a PDF file to number pages',
+        btnText: 'Add Numbers'
+      },
+      {
+        id: 'watermark',
+        name: 'Add Watermark',
+        category: 'edit',
+        desc: 'Apply custom diagonal text watermarks with adjustable opacity and size.',
+        icon: 'stamp',
+        color: 'pink',
+        accept: '.pdf,application/pdf',
+        multiple: false,
+        acceptHint: 'Select a PDF file to watermark',
+        btnText: 'Apply Watermark'
+      },
+      {
+        id: 'organize',
+        name: 'Delete Pages',
+        category: 'organize',
+        desc: 'Remove unwanted pages from your PDF quickly by specifying page numbers.',
+        icon: 'trash-2',
+        color: 'red',
+        accept: '.pdf,application/pdf',
+        multiple: false,
+        acceptHint: 'Select a PDF file to remove pages from',
+        btnText: 'Update PDF'
+      }
+    ];
+
+    const CATEGORIES = [
+      { id: 'all', label: 'All Tools' },
+      { id: 'organize', label: 'Organize' },
+      { id: 'optimize', label: 'Optimize' },
+      { id: 'convert', label: 'Convert' },
+      { id: 'edit', label: 'Edit & Stamp' }
+    ];
+
+    const COLOR_MAP = {
+      rose:    'bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400',
+      orange:  'bg-orange-50 text-orange-600 dark:bg-orange-950/60 dark:text-orange-400',
+      emerald: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400',
+      amber:   'bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400',
+      sky:     'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400',
+      blue:    'bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400',
+      violet:  'bg-violet-50 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400',
+      indigo:  'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400',
+      pink:    'bg-pink-50 text-pink-600 dark:bg-pink-950/60 dark:text-pink-400',
+      red:     'bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400'
+    };
+
+    // State
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let activeTool = null;
+    let selectedFiles = [];
+    let outputBlob = null;
+    let outputFilename = 'output.pdf';
+
+    // DOM Elements
+    const homeView = document.getElementById('homeView');
+    const workspaceView = document.getElementById('workspaceView');
+    const categoryTabs = document.getElementById('categoryTabs');
+    const toolGrid = document.getElementById('toolGrid');
+    const emptySearch = document.getElementById('emptySearch');
+    const toolSearch = document.getElementById('toolSearch');
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileListWrap = document.getElementById('fileListWrap');
+    const fileList = document.getElementById('fileList');
+    const fileCount = document.getElementById('fileCount');
+    const toolOptions = document.getElementById('toolOptions');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressLabel = document.getElementById('progressLabel');
+    const progressPct = document.getElementById('progressPct');
+    const progressBar = document.getElementById('progressBar');
+    const processBtn = document.getElementById('processBtn');
+    const processBtnText = document.getElementById('processBtnText');
+    const resultBox = document.getElementById('resultBox');
+    const resultMeta = document.getElementById('resultMeta');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    if (localStorage.getItem('zippdf-theme') === 'dark' ||
+        (!localStorage.getItem('zippdf-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+    themeToggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('zippdf-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // Toast notification helper
+    function showToast(message, type = 'info') {
+      const colors = {
+        info: 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900',
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      document.getElementById('toastContainer').appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // Format bytes
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // Update progress UI
+    function setProgress(pct, label) {
+      progressWrap.classList.remove('hidden');
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      progressBar.style.width = clamped + '%';
+      progressPct.textContent = clamped + '%';
+      if (label) progressLabel.textContent = label;
+    }
+
+    // Render Category Tabs
+    function renderCategories() {
+      categoryTabs.innerHTML = CATEGORIES.map(cat => {
+        const active = cat.id === activeCategory;
+        return `
+          <button onclick="setCategory('${cat.id}')" class="px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+            active
+              ? 'bg-rose-600 text-white shadow-sm shadow-rose-500/30'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+          }">${cat.label}</button>
+        `;
+      }).join('');
+    }
+
+    function setCategory(id) {
+      activeCategory = id;
+      renderCategories();
+      renderTools();
+    }
+
+    function navFilter(cat) {
+      closeWorkspace();
+      setCategory(cat);
+      document.getElementById('toolGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Render Tool Grid
+    function renderTools() {
+      const filtered = TOOLS.filter(t => {
+        const matchCat = activeCategory === 'all' || t.category === activeCategory;
+        const q = searchQuery.toLowerCase().trim();
+        const matchSearch = !q || t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.category.includes(q);
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        toolGrid.innerHTML = '';
+        emptySearch.classList.remove('hidden');
+        return;
+      }
+      emptySearch.classList.add('hidden');
+      toolGrid.innerHTML = filtered.map(t => `
+        <button onclick="openTool('${t.id}')" class="tool-card text-left p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-rose-300 dark:hover:border-rose-700/80 hover:shadow-lg hover:shadow-slate-200/50 dark:hover:shadow-black/30 flex flex-col gap-4 focus:outline-none">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center ${COLOR_MAP[t.color]}">
+            <i data-lucide="${t.icon}" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1.5">${t.name}</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">${t.desc}</p>
+          </div>
+        </button>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    toolSearch.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderTools();
+    });
+
+    // Open Tool Workspace
+    function openTool(id) {
+      activeTool = TOOLS.find(t => t.id === id);
+      if (!activeTool) return;
+
+      homeView.classList.add('hidden');
+      workspaceView.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      const wsIconWrap = document.getElementById('wsIconWrap');
+      wsIconWrap.className = `w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${COLOR_MAP[activeTool.color]}`;
+      wsIconWrap.innerHTML = `<i data-lucide="${activeTool.icon}" class="w-6 h-6"></i>`;
+      document.getElementById('wsTitle').textContent = activeTool.name;
+      document.getElementById('wsDesc').textContent = activeTool.desc;
+      document.getElementById('wsAcceptHint').textContent = activeTool.acceptHint;
+      processBtnText.textContent = activeTool.btnText;
+
+      fileInput.accept = activeTool.accept;
+      fileInput.multiple = activeTool.multiple;
+
+      clearFiles();
+      renderToolOptions(activeTool.id);
+      lucide.createIcons();
+    }
+
+    function closeWorkspace() {
+      workspaceView.classList.add('hidden');
+      homeView.classList.remove('hidden');
+      activeTool = null;
+      clearFiles();
+    }
+
+    // Render Tool-Specific Options
+    function renderToolOptions(id) {
+      let html = '';
+      if (id === 'split') {
+        html = `
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Split Mode</label>
+            <select id="splitMode" onchange="toggleSplitRange()" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="all">Extract every page as separate PDFs (ZIP)</option>
+              <option value="range">Extract custom page range into one PDF</option>
+            </select>
+          </div>
+          <div id="splitRangeWrap" class="hidden">
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Pages to extract (e.g., 1-3, 5)</label>
+            <input id="splitRange" type="text" placeholder="1-3, 5" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+        `;
+      } else if (id === 'compress') {
+        html = `
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Compression Level</label>
+            <select id="compressLevel" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="0.5">Extreme Compression (Smallest file size)</option>
+              <option value="0.72" selected>Recommended Compression (Balanced quality &amp; size)</option>
+              <option value="0.88">Less Compression (High visual quality)</option>
+            </select>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Note: Rasterizes pages to optimize embedded images and vectors locally.</p>
+          </div>
+        `;
+      } else if (id === 'pdf-to-jpg') {
+        html = `
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Image Resolution</label>
+            <select id="jpgScale" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="1.5">Standard (1.5x)</option>
+              <option value="2.0" selected>High Quality (2x)</option>
+              <option value="3.0">Ultra Crisp (3x)</option>
+            </select>
+          </div>
+        `;
+      } else if (id === 'rotate') {
+        html = `
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Rotation Angle (Clockwise)</label>
+            <select id="rotateAngle" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="90" selected>90° Right</option>
+              <option value="180">180° Upside Down</option>
+              <option value="270">270° Left</option>
+            </select>
+          </div>
+        `;
+      } else if (id === 'page-numbers') {
+        html = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Position</label>
+              <select id="pnPosition" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <option value="bottom-center" selected>Bottom Center</option>
+                <option value="bottom-right">Bottom Right</option>
+                <option value="bottom-left">Bottom Left</option>
+                <option value="top-center">Top Center</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Format</label>
+              <select id="pnFormat" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <option value="page-of">Page 1 of N</option>
+                <option value="simple" selected>1 / N</option>
+                <option value="number">1</option>
+              </select>
+            </div>
+          </div>
+        `;
+      } else if (id === 'watermark') {
+        html = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Watermark Text</label>
+              <input id="wmText" type="text" value="CONFIDENTIAL" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Opacity (0.1 - 1.0)</label>
+              <input id="wmOpacity" type="number" min="0.1" max="1" step="0.1" value="0.25" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Font Size</label>
+              <input id="wmSize" type="number" min="16" max="120" value="48" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+          </div>
+        `;
+      } else if (id === 'organize') {
+        html = `
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Pages to DELETE (e.g., 2, 4-5)</label>
+            <input id="deletePagesInput" type="text" placeholder="e.g., 2, 4-5" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">All other pages will be kept in their original order.</p>
+          </div>
+        `;
+      }
+
+      if (html) {
+        toolOptions.innerHTML = html;
+        toolOptions.classList.remove('hidden');
+      } else {
+        toolOptions.innerHTML = '';
+        toolOptions.classList.add('hidden');
+      }
+    }
+
+    function toggleSplitRange() {
+      const mode = document.getElementById('splitMode')?.value;
+      const wrap = document.getElementById('splitRangeWrap');
+      if (wrap) wrap.classList.toggle('hidden', mode !== 'range');
+    }
+
+    // Drag & Drop handlers
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('drop-active');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-active'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('drop-active');
+      if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files?.length) addFiles(e.target.files);
+      fileInput.value = '';
+    });
+
+    function addFiles(fileListObj) {
+      const incoming = Array.from(fileListObj);
+      if (!activeTool.multiple) {
+        selectedFiles = [incoming[0]];
+      } else {
+        selectedFiles.push(...incoming);
+      }
+      resultBox.classList.add('hidden');
+      progressWrap.classList.add('hidden');
+      renderFileList();
+    }
+
+    function removeFile(idx) {
+      selectedFiles.splice(idx, 1);
+      renderFileList();
+    }
+
+    function clearFiles() {
+      selectedFiles = [];
+      outputBlob = null;
+      resultBox.classList.add('hidden');
+      progressWrap.classList.add('hidden');
+      renderFileList();
+    }
+
+    function renderFileList() {
+      fileCount.textContent = selectedFiles.length;
+      if (selectedFiles.length === 0) {
+        fileListWrap.classList.add('hidden');
+        processBtn.disabled = true;
+        return;
+      }
+      fileListWrap.classList.remove('hidden');
+      processBtn.disabled = activeTool?.id === 'merge' && selectedFiles.length < 2;
+
+      fileList.innerHTML = selectedFiles.map((f, i) => `
+        <li class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70">
+          <div class="flex items-center gap-3 min-w-0">
+            <i data-lucide="file" class="w-4 h-4 text-rose-500 shrink-0"></i>
+            <span class="text-sm font-medium truncate text-slate-800 dark:text-slate-100">${f.name}</span>
+            <span class="text-xs text-slate-400 shrink-0">${formatBytes(f.size)}</span>
+          </div>
+          <button onclick="removeFile(${i})" class="p-1 text-slate-400 hover:text-rose-600 transition-colors" aria-label="Remove file">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </li>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // Helper: Parse page range string (1-based) into sorted unique 0-based indices
+    function parsePageRanges(str, maxPages) {
+      const set = new Set();
+      if (!str) return [];
+      str.split(',').forEach(part => {
+        const trimmed = part.trim();
+        if (!trimmed) return;
+        if (trimmed.includes('-')) {
+          const [a, b] = trimmed.split('-').map(n => parseInt(n.trim(), 10));
+          if (!isNaN(a) && !isNaN(b)) {
+            const start = Math.max(1, Math.min(a, b));
+            const end = Math.min(maxPages, Math.max(a, b));
+            for (let i = start; i <= end; i++) set.add(i - 1);
+          }
+        } else {
+          const num = parseInt(trimmed, 10);
+          if (!isNaN(num) && num >= 1 && num <= maxPages) set.add(num - 1);
+        }
+      });
+      return Array.from(set).sort((a, b) => a - b);
+    }
+
+    // Trigger Download
+    downloadBtn.addEventListener('click', () => {
+      if (!outputBlob) return;
+      const url = URL.createObjectURL(outputBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = outputFilename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    });
+
+    // Main Tool Runner
+    async function runActiveTool() {
+      if (!activeTool || selectedFiles.length === 0) return;
+      processBtn.disabled = true;
+      resultBox.classList.add('hidden');
+      setProgress(5, 'Starting...');
+
+      try {
+        const { PDFDocument, rgb, degrees, StandardFonts } = PDFLib;
+
+        if (activeTool.id === 'merge') {
+          const merged = await PDFDocument.create();
+          for (let i = 0; i < selectedFiles.length; i++) {
+            setProgress(((i + 1) / selectedFiles.length) * 90, `Merging file ${i + 1} of ${selectedFiles.length}...`);
+            const buf = await selectedFiles[i].arrayBuffer();
+            const doc = await PDFDocument.load(buf);
+            const pages = await merged.copyPages(doc, doc.getPageIndices());
+            pages.forEach(p => merged.addPage(p));
+          }
+          const bytes = await merged.save();
+          outputBlob = new Blob([bytes], { type: 'application/pdf' });
+          outputFilename = 'ZippDF_Merged.pdf';
+          finishTool(`Merged ${selectedFiles.length} files • ${formatBytes(outputBlob.size)}`);
+        }
+
+        else if (activeTool.id === 'split') {
+          const mode = document.getElementById('splitMode').value;
+          const buf = await selectedFiles[0].arrayBuffer();
+          const src = await PDFDocument.load(buf);
+          const total = src.getPageCount();
+
+          if (mode === 'all') {
+            const zip = new JSZip();
+            for (let i = 0; i < total; i++) {
+              setProgress(((i + 1) / total) * 90, `Extracting page ${i + 1} of ${total}...`);
+              const single = await PDFDocument.create();
+              const [p] = await single.copyPages(src, [i]);
+              single.addPage(p);
+              const bytes = await single.save();
+              zip.file(`page_${i + 1}.pdf`, bytes);
+            }
+            outputBlob = await zip.generateAsync({ type: 'blob' });
+            outputFilename = 'ZippDF_Split_Pages.zip';
+            finishTool(`Split into ${total} PDFs (ZIP) • ${formatBytes(outputBlob.size)}`);
+          } else {
+            const rangeStr = document.getElementById('splitRange').value;
+            const indices = parsePageRanges(rangeStr, total);
+            if (indices.length === 0) throw new Error('Please enter a valid page range (e.g., 1-3, 5).');
+            setProgress(60, 'Building extracted PDF...');
+            const out = await PDFDocument.create();
+            const pages = await out.copyPages(src, indices);
+            pages.forEach(p => out.addPage(p));
+            const bytes = await out.save();
+            outputBlob = new Blob([bytes], { type: 'application/pdf' });
+            outputFilename = 'ZippDF_Extracted.pdf';
+            finishTool(`Extracted ${indices.length} page(s) • ${formatBytes(outputBlob.size)}`);
+          }
+        }
+
+        else if (activeTool.id === 'compress') {
+          const quality = parseFloat(document.getElementById('compressLevel').value);
+          const buf = await selectedFiles[0].arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          const { jsPDF } = window.jspdf;
+          let outPdf = null;
+
+          for (let i = 1; i <= pdf.numPages; i++) {
+            setProgress((i / pdf.numPages) * 90, `Compressing page ${i} of ${pdf.numPages}...`);
+            const page = await pdf.getPage(i);
+            const scale = quality < 0.6 ? 1.0 : quality < 0.8 ? 1.3 : 1.6;
+            const viewport = page.getViewport({ scale });
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+            const imgData = canvas.toDataURL('image/jpeg', quality);
+            const orient = viewport.width > viewport.height ? 'l' : 'p';
+            if (!outPdf) {
+              outPdf = new jsPDF({ orientation: orient, unit: 'px', format: [viewport.width, viewport.height] });
+            } else {
+              outPdf.addPage([viewport.width, viewport.height], orient);
+            }
+            outPdf.addImage(imgData, 'JPEG', 0, 0, viewport.width, viewport.height);
+          }
+
+          outputBlob = outPdf.output('blob');
+          outputFilename = 'ZippDF_Compressed.pdf';
+          const saved = selectedFiles[0].size - outputBlob.size;
+          const pct = Math.max(0, Math.round((saved / selectedFiles[0].size) * 100));
+          finishTool(`${formatBytes(selectedFiles[0].size)} → ${formatBytes(outputBlob.size)} (${pct > 0 ? pct + '% smaller' : 'optimized'})`);
+        }
+
+        else if (activeTool.id === 'pdf-to-jpg') {
+          const scale = parseFloat(document.getElementById('jpgScale').value);
+          const buf = await selectedFiles[0].arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          const zip = new JSZip();
+
+          for (let i = 1; i <= pdf.numPages; i++) {
+            setProgress((i / pdf.numPages) * 90, `Rendering page ${i} of ${pdf.numPages}...`);
+            const page = await pdf.getPage(i);
+            const viewport = page.getViewport({ scale });
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+            const base64 = dataUrl.split(',')[1];
+            zip.file(`page_${i}.jpg`, base64, { base64: true });
+          }
+
+          outputBlob = await zip.generateAsync({ type: 'blob' });
+          outputFilename = 'ZippDF_Images.zip';
+          finishTool(`${pdf.numPages} JPG image(s) zipped • ${formatBytes(outputBlob.size)}`);
+        }
+
+        else if (activeTool.id === 'jpg-to-pdf') {
+          const { jsPDF } = window.jspdf;
+          let outPdf = null;
+
+          for (let i = 0; i < selectedFiles.length; i++) {
+            setProgress(((i + 1) / selectedFiles.length) * 90, `Adding image ${i + 1} of ${selectedFiles.length}...`);
+            const dataUrl = await new Promise((resolve, reject) => {
+              const r = new FileReader();
+              r.onload = () => resolve(r.result);
+              r.onerror = reject;
+              r.readAsDataURL(selectedFiles[i]);
+            });
+            const img = await new Promise((resolve) => {
+              const el = new Image();
+              el.onload = () => resolve(el);
+              el.src = dataUrl;
+            });
+            const orient = img.width > img.height ? 'l' : 'p';
+            if (!outPdf) {
+              outPdf = new jsPDF({ orientation: orient, unit: 'px', format: [img.width, img.height] });
+            } else {
+              outPdf.addPage([img.width, img.height], orient);
+            }
+            const fmt = selectedFiles[i].type === 'image/png' ? 'PNG' : 'JPEG';
+            outPdf.addImage(dataUrl, fmt, 0, 0, img.width, img.height);
+          }
+
+          outputBlob = outPdf.output('blob');
+          outputFilename = 'ZippDF_Images.pdf';
+          finishTool(`Converted ${selectedFiles.length} image(s) • ${formatBytes(outputBlob.size)}`);
+        }
+
+        else if (activeTool.id === 'word-to-pdf') {
+          setProgress(35, 'Reading Word document...');
+          const buf = await selectedFiles[0].arrayBuffer();
+          const result = await mammoth.extractRawText({ arrayBuffer: buf });
+          setProgress(70, 'Generating PDF...');
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+          const margin = 48;
+          const maxWidth = doc.internal.pageSize.getWidth() - margin * 2;
+          const lines = doc.splitTextToSize(result.value || '(Empty document)', maxWidth);
+          let y = margin;
+          doc.setFontSize(11);
+          for (const line of lines) {
+            if (y > doc.internal.pageSize.getHeight() - margin) {
+              doc.addPage();
+              y = margin;
+            }
+            doc.text(line, margin, y);
+            y += 16;
+          }
+          outputBlob = doc.output('blob');
+          outputFilename = selectedFiles[0].name.replace(/\.docx$/i, '') + '.pdf';
+          finishTool(`Converted to PDF • ${formatBytes(outputBlob.size)}`);
+        }
+
+        else if (activeTool.id === 'rotate') {
+          const angle = parseInt(document.getElementById('rotateAngle').value, 10);
+          const buf = await selectedFiles[0].arrayBuffer();
+          const doc = await PDFDocument.load(buf);
+          setProgress(60, 'Rotating pages...');
+          doc.getPages().forEach(p => {
+            const current = p.getRotation().angle;
+            p.setRotation(degrees((current + angle) % 360));
+          });
+          const bytes = await doc.save();
+          outputBlob = new Blob([bytes], { type: 'application/pdf' });
+          outputFilename = 'ZippDF_Rotated.pdf';
+          finishTool(`Rotated ${doc.getPageCount()} page(s) by ${angle}° • ${formatBytes(outputBlob.size)}`);
+        }
+
+        else if (activeTool.id === 'page-numbers') {
+          const pos = document.getElementById('pnPosition').value;
+          const fmt = document.getElementById('pnFormat').value;
+          const buf = await selectedFiles[0].arrayBuffer();
+          const doc = await PDFDocument.load(buf);
+          const font = await doc.embedFont(StandardFonts.Helvetica);
+          const pages = doc.getPages();
+          const total = pages.length;
+
+          pages.forEach((p, idx) => {
+            setProgress(((idx + 1) / total) * 90, `Numbering page ${idx + 1}...`);
+            const text = fmt === 'page-of' ? `Page ${idx + 1} of ${total}` : fmt === 'simple' ? `${idx + 1} / ${total}` : `${idx + 1}`;
+            const { width, height } = p.getSize();
+            const textWidth = font.widthOfTextAtSize(text, 10);
+            let x = (width - textWidth) / 2;
+            let y = 24;
+            if (pos === 'bottom-right') x = width - textWidth - 32;
+            if (pos === 'bottom-left') x = 32;
+            if (pos === 'top-center') y = height - 28;
+            p.drawText(text, { x, y, size: 10, font, color: rgb(0.35, 0.38, 0.44) });
+          });
+
+          const bytes = await doc.save();
+          outputBlob = new Blob([bytes], { type: 'application/pdf' });
+          outputFilename = 'ZippDF_Numbered.pdf';
+          finishTool(`Numbered ${total} page(s) • ${formatBytes(outputBlob.size)}`);
+        }
+
+        else if (activeTool.id === 'watermark') {
+          const text = document.getElementById('wmText').value.trim() || 'CONFIDENTIAL';
+          const opacity = Math.max(0.1, Math.min(1, parseFloat(document.getElementById('wmOpacity').value) || 0.25));
+          const size = Math.max(16, Math.min(120, parseInt(document.getElementById('wmSize').value, 10) || 48));
+          const buf = await selectedFiles[0].arrayBuffer();
+          const doc = await PDFDocument.load(buf);
+          const font = await doc.embedFont(StandardFonts.HelveticaBold);
+          const pages = doc.getPages();
+
+          pages.forEach((p, idx) => {
+            setProgress(((idx + 1) / pages.length) * 90, `Watermarking page ${idx + 1}...`);
+            const { width, height } = p.getSize();
+            const tw = font.widthOfTextAtSize(text, size);
+            p.drawText(text, {
+              x: (width - tw * 0.7) / 2,
+              y: height / 2 - size / 2,
+              size,
+              font,
+              color: rgb(0.88, 0.11, 0.28),
+              opacity,
+              rotate: degrees(40)
+            });
+          });
+
+          const bytes = await doc.save();
+          outputBlob = new Blob([bytes], { type: 'application/pdf' });
+          outputFilename = 'ZippDF_Watermarked.pdf';
+          finishTool(`Watermarked ${pages.length} page(s) • ${formatBytes(outputBlob.size)}`);
+        }
+
+        else if (activeTool.id === 'organize') {
+          const buf = await selectedFiles[0].arrayBuffer();
+          const src = await PDFDocument.load(buf);
+          const total = src.getPageCount();
+          const toDelete = new Set(parsePageRanges(document.getElementById('deletePagesInput').value, total));
+          if (toDelete.size === 0) throw new Error('Enter at least one valid page number to delete.');
+          const keep = [];
+          for (let i = 0; i < total; i++) {
+            if (!toDelete.has(i)) keep.push(i);
+          }
+          if (keep.length === 0) throw new Error('You cannot delete every page of the PDF.');
+          setProgress(65, 'Rebuilding PDF...');
+          const out = await PDFDocument.create();
+          const pages = await out.copyPages(src, keep);
+          pages.forEach(p => out.addPage(p));
+          const bytes = await out.save();
+          outputBlob = new Blob([bytes], { type: 'application/pdf' });
+          outputFilename = 'ZippDF_Updated.pdf';
+          finishTool(`Removed ${toDelete.size} page(s), kept ${keep.length} • ${formatBytes(outputBlob.size)}`);
+        }
+
+      } catch (err) {
+        console.error(err);
+        progressWrap.classList.add('hidden');
+        showToast(err.message || 'An error occurred while processing.', 'error');
+      } finally {
+        processBtn.disabled = false;
+      }
+    }
+
+    function finishTool(metaText) {
+      setProgress(100, 'Complete!');
+      resultMeta.textContent = metaText;
+      resultBox.classList.remove('hidden');
+      showToast('File processed successfully!', 'success');
+      lucide.createIcons();
+    }
+
+    // Initialize
+    renderCategories();
+    renderTools();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
