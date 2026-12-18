@@ -1,9 +1,94 @@
+<!--
+  Vercel Hosting Tip:
+  If you keep this file named `zippdf_fast_private_client_side_pdf_utility_suite.html` instead of renaming it to `index.html`,
+  add a `vercel.json` file in your repo root with:
+  {
+    "rewrites": [{ "source": "/", "destination": "/zippdf_fast_private_client_side_pdf_utility_suite.html" }]
+  }
+-->
 <!DOCTYPE html>
 <html lang="en" class="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZippDF — Fast, Free &amp; Private PDF Tools</title>
+  <title>ZippDF — Free Online PDF Tools | Merge, Split, Compress &amp; Convert PDFs Privately</title>
+  <meta name="description" content="ZippDF offers fast, free, and 100% private online PDF tools. Merge, split, compress, rotate, watermark, number, and convert PDF to JPG, JPG to PDF, and Word to PDF right in your browser with zero uploads." />
+  <meta name="keywords" content="merge pdf, split pdf, compress pdf, pdf to jpg, jpg to pdf, word to pdf, rotate pdf, watermark pdf, add page numbers pdf, delete pdf pages, free pdf tools, private client-side pdf editor, ZippDF" />
+  <meta name="author" content="ZippDF" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#e11d48" />
+  <link rel="canonical" href="https://zippdf.vercel.app/" />
+
+  <!-- Open Graph / Social Meta -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ZippDF" />
+  <meta property="og:title" content="ZippDF — Free Online PDF Tools | Merge, Split, Compress &amp; Convert PDFs Privately" />
+  <meta property="og:description" content="Process PDFs lightning-fast inside your browser. Merge, split, compress, convert, rotate, and watermark with 100% privacy — zero server uploads." />
+  <meta property="og:url" content="https://zippdf.vercel.app/" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ZippDF — Free Online PDF Tools | Merge, Split, Compress &amp; Convert PDFs Privately" />
+  <meta name="twitter:description" content="100% client-side PDF utility suite. No uploads, no watermarks, no sign-ups. Free forever." />
+
+  <!-- Structured Data: WebApplication + FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "ZippDF",
+        "url": "https://zippdf.vercel.app/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "All",
+        "description": "Free, fast, and 100% private browser-based PDF utility suite to merge, split, compress, convert, rotate, number, and watermark PDFs without uploading files to any server.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is ZippDF completely free and safe to use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. ZippDF is 100% free with no watermarks or sign-ups, and all PDF processing happens locally in your browser so your files never leave your device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do my PDF files get uploaded to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. ZippDF runs entirely client-side using WebAssembly and JavaScript libraries (pdf-lib, pdf.js, jsPDF, JSZip, and Mammoth.js), meaning zero server uploads."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does ZippDF work on mobile phones and tablets?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. ZippDF works smoothly on Windows, macOS, Linux, Android, and iOS directly inside any modern web browser."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are there file size limits or daily usage limits?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "There are no artificial daily limits or paywalls. Processing speed and maximum file size depend only on your own device's available memory."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -82,7 +167,7 @@
       </button>
 
       <!-- Desktop Nav Links -->
-      <nav class="hidden md:flex items-center gap-1">
+      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-1">
         <button onclick="navFilter('all')" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">All Tools</button>
         <button onclick="openTool('merge')" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Merge</button>
         <button onclick="openTool('split')" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Split</button>
@@ -152,35 +237,162 @@
         </div>
       </section>
 
+      <!-- Semantic SEO Content & FAQ Section -->
+      <section id="about" class="bg-slate-50 dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-800 py-14 sm:py-16">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <!-- Why Choose ZippDF -->
+          <article class="space-y-4">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Why Choose ZippDF?
+            </h2>
+            <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+              ZippDF is a modern, privacy-first PDF utility suite built to run 100% locally inside your web browser. Unlike traditional online converters that upload your confidential contracts, invoices, and school assignments to remote servers, ZippDF processes every document directly on your device—delivering instant compression, zero watermarks, and complete peace of mind across Windows, Mac, Android, and iOS.
+            </p>
+          </article>
+
+          <!-- Popular PDF Tools -->
+          <div id="popular-tools" class="space-y-6">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Popular PDF Tools
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <article class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">Merge PDF</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Combine multiple PDF reports, scans, or invoices into a single organized PDF document in seconds.</p>
+              </article>
+              <article class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">Split PDF</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Extract custom page ranges into a new PDF or split every page into individual files bundled in a ZIP.</p>
+              </article>
+              <article class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">Compress PDF</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Shrink large PDF file sizes for email attachments and web uploads while keeping text crisp and readable.</p>
+              </article>
+              <article class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">PDF to JPG</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Render every PDF page as a high-resolution JPG image ready to share, embed, or download as a ZIP archive.</p>
+              </article>
+              <article class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">JPG to PDF</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Convert JPG, PNG, and WebP images into a clean, print-ready PDF file with automatic page sizing.</p>
+              </article>
+              <article class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">Word to PDF</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Turn Microsoft Word (.docx) documents into portable PDF files right in your browser without Office installed.</p>
+              </article>
+            </div>
+          </div>
+
+          <!-- FAQ Accordion -->
+          <div id="faq" class="space-y-4">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Frequently Asked Questions
+            </h2>
+            <div class="space-y-3">
+              <details class="group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                <summary class="font-semibold text-slate-900 dark:text-white cursor-pointer list-none flex items-center justify-between gap-3">
+                  Is ZippDF completely free and safe to use?
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180 shrink-0"></i>
+                </summary>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
+                  Yes. ZippDF is 100% free with no watermarks or sign-ups, and all PDF processing happens locally in your browser so your files never leave your device.
+                </p>
+              </details>
+              <details class="group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                <summary class="font-semibold text-slate-900 dark:text-white cursor-pointer list-none flex items-center justify-between gap-3">
+                  Do my PDF files get uploaded to a server?
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180 shrink-0"></i>
+                </summary>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
+                  No. ZippDF runs entirely client-side using pdf-lib, pdf.js, jsPDF, JSZip, and Mammoth.js, meaning zero server uploads.
+                </p>
+              </details>
+              <details class="group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                <summary class="font-semibold text-slate-900 dark:text-white cursor-pointer list-none flex items-center justify-between gap-3">
+                  Does ZippDF work on mobile phones and tablets?
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180 shrink-0"></i>
+                </summary>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
+                  Yes. ZippDF works smoothly on Windows, macOS, Linux, Android, and iOS directly inside any modern web browser.
+                </p>
+              </details>
+              <details class="group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                <summary class="font-semibold text-slate-900 dark:text-white cursor-pointer list-none flex items-center justify-between gap-3">
+                  Are there file size limits or daily usage limits?
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180 shrink-0"></i>
+                </summary>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
+                  There are no artificial daily limits or paywalls. Processing speed and maximum file size depend only on your own device's available memory.
+                </p>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Trust / Features Strip -->
-      <section class="bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-slate-800 py-14">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div class="flex gap-4">
-            <div class="w-11 h-11 shrink-0 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-              <i data-lucide="zap" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h3 class="font-bold text-slate-900 dark:text-white mb-1">Instant Speed</h3>
-              <p class="text-sm text-slate-600 dark:text-slate-400">Zero upload or download waiting times. Everything processes directly using your device's CPU and memory.</p>
-            </div>
+      <section aria-labelledby="why-zippdf-heading" class="bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-slate-800 py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-10">
+            <h2 id="why-zippdf-heading" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Why Choose ZippDF?</h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">Built for speed, privacy, and everyday productivity on desktop and mobile.</p>
           </div>
-          <div class="flex gap-4">
-            <div class="w-11 h-11 shrink-0 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <i data-lucide="shield-check" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h3 class="font-bold text-slate-900 dark:text-white mb-1">100% Private</h3>
-              <p class="text-sm text-slate-600 dark:text-slate-400">Your sensitive PDFs never leave your computer or phone. Works completely offline after loading.</p>
-            </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <article class="flex gap-4">
+              <div class="w-11 h-11 shrink-0 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                <i data-lucide="zap" class="w-5 h-5" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-900 dark:text-white mb-1">Instant Speed</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400">Zero upload or download waiting times. Everything processes directly using your device's CPU and memory.</p>
+              </div>
+            </article>
+            <article class="flex gap-4">
+              <div class="w-11 h-11 shrink-0 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <i data-lucide="shield-check" class="w-5 h-5" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-900 dark:text-white mb-1">100% Private</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400">Your sensitive PDFs never leave your computer or phone. Works completely offline after loading.</p>
+              </div>
+            </article>
+            <article class="flex gap-4">
+              <div class="w-11 h-11 shrink-0 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <i data-lucide="sparkles" class="w-5 h-5" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-900 dark:text-white mb-1">Free Forever</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400">No hidden paywalls, no daily limits, and no added watermarks on your exported documents.</p>
+              </div>
+            </article>
           </div>
-          <div class="flex gap-4">
-            <div class="w-11 h-11 shrink-0 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-              <i data-lucide="sparkles" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h3 class="font-bold text-slate-900 dark:text-white mb-1">Free Forever</h3>
-              <p class="text-sm text-slate-600 dark:text-slate-400">No hidden paywalls, no daily limits, and no added watermarks on your exported documents.</p>
-            </div>
+        </div>
+      </section>
+
+      <!-- Visible FAQ Section (Matches FAQPage JSON-LD) -->
+      <section aria-labelledby="faq-heading" class="bg-slate-50 dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-800 py-14">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center mb-10">
+            <h2 id="faq-heading" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Frequently Asked Questions</h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">Everything you need to know about ZippDF's free browser-based PDF tools.</p>
+          </div>
+          <div class="space-y-4">
+            <article class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+              <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1.5">Is ZippDF completely free to use?</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Yes, ZippDF is 100% free forever with no hidden paywalls, no daily usage limits, no sign-ups required, and no watermarks added to your exported documents.</p>
+            </article>
+            <article class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+              <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1.5">Are my PDF files uploaded to a server?</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">No. ZippDF runs entirely inside your web browser using client-side JavaScript libraries (pdf-lib, pdf.js, jsPDF, JSZip, and Mammoth.js). Your sensitive documents never leave your device.</p>
+            </article>
+            <article class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+              <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1.5">How do I merge or compress PDF files with ZippDF?</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Click either the Merge PDF or Compress PDF tool, drag and drop your files into the upload zone, select your desired options, and click the action button to process and download instantly.</p>
+            </article>
+            <article class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+              <h3 class="font-bold text-slate-900 dark:text-white text-base mb-1.5">Which file formats does ZippDF support?</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">ZippDF supports PDF documents, JPG/PNG/WebP images for JPG to PDF conversion, and .docx Word documents for Word to PDF conversion.</p>
+            </article>
           </div>
         </div>
       </section>
@@ -278,6 +490,11 @@
         <i data-lucide="zap" class="w-4 h-4 text-rose-600 fill-rose-600"></i>
         ZippDF
       </div>
+      <nav aria-label="Footer navigation" class="flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm">
+        <a href="#about" class="hover:text-rose-600 dark:hover:text-rose-400 transition-colors">Why ZippDF</a>
+        <a href="#popular-tools" class="hover:text-rose-600 dark:hover:text-rose-400 transition-colors">Popular Tools</a>
+        <a href="#faq" class="hover:text-rose-600 dark:hover:text-rose-400 transition-colors">FAQ</a>
+      </nav>
       <p>100% Client-Side PDF Utility Suite. Zero files ever leave your device.</p>
     </div>
   </footer>
